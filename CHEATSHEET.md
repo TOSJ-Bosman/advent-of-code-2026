@@ -34,9 +34,28 @@ counts[key]++;            // valid keys: 0 to 999
 
 Pitfalls: without `= {0}`, a local array holds leftover garbage. C doesn't check bounds, so check the key before indexing. `= {5}` sets only the first element to 5; the rest become 0.
 
+**Find a minimum**: C has no infinity for `int`, so start at `INT_MAX` (`<limits.h>`), the largest possible `int`. Every smaller value then replaces it.
+
+```c
+int lowest = INT_MAX;
+if (a[i] < lowest) { lowest = a[i]; index = i; }
+```
+
+Pitfall: when you repeat the search, reset `lowest` before each pass, or it keeps the old minimum.
+
 ## Conversions
 
 **Text to integer** (`<stdlib.h>`): `long n = strtol(text, NULL, 10);` (base 10). Pitfall: it returns 0 when the text doesn't start with a number.
+
+## Conditions
+
+**Combine conditions**: `&&` (and), `||` (or), `!` (not). Evaluation stops as soon as the result is known, so put the check that protects the other one first.
+
+```c
+if (i < n && a[i] == 0) { /* a[i] is only read when i < n */ }
+```
+
+Pitfalls: single `&` and `|` work on bits, unlike in MATLAB. `0 < x < 10` compiles but is always true; write `0 < x && x < 10`.
 
 ## Functions
 
@@ -47,6 +66,15 @@ int index_of_max(const int a[], int n);
 ```
 
 Pitfall: inside the function, `sizeof a` is the size of a pointer, not of the array. Loop with `i < n`, not `i <= n`.
+
+**Return several values**: a function can't return an array, but it can return a struct, a type that groups named fields. Structs are copied as a whole when returned, passed or assigned.
+
+```c
+struct range { int lo; int hi; };                // note the final ;
+struct range find_range(const int a[], int n);   // use: r.lo, r.hi
+```
+
+Pitfall: never return a local array. The caller gets a dangling pointer to memory that is no longer valid. For larger arrays, let the caller pass in an array to fill, as `fgets` does.
 
 ## Output
 

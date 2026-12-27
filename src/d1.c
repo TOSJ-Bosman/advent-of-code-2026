@@ -1,8 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-
-int imax(const int a[], int n);
+#include <limits.h>
 
 int main(void) {
     FILE *f = fopen("in/d1a.txt", "r");
@@ -21,24 +20,27 @@ int main(void) {
     fclose(f);
 
     // Find the three max IDs and multiply them together
-    int total = 1;
-    int idmax;
-    int i;
-    for (i=0; i<3; i++) {
-        idmax = imax(counts, 1000);
-        total = total * idmax;
-        counts[idmax] = 0;
-    }
-    printf("Answer: %d\n", total);
-    return 0;
-}
+    int idmax = 0;
+    int idmin = 0;
+    int iid;
+    int ansmax = 1;
+    int ansmin = 1;
+    int LOWEST;
 
-int imax(const int a[], int n) {
-    int i = 0;
-    int imax = i;
-    while (i < n) {
-        if (a[i] > a[imax]) {imax = i;}
-        i++;
+    for (int iloop=0; iloop<3; iloop++) {
+        iid = 0;
+        LOWEST = INT_MAX;
+        while (iid < 1000) {
+            if (counts[iid] > counts[idmax]) {idmax = iid;}
+            if (counts[iid] < LOWEST && counts[iid] > 0) {idmin = iid; LOWEST = counts[iid];}
+            iid++;
+        }
+        ansmax = ansmax * idmax;
+        ansmin = ansmin * idmin;
+        counts[idmax] = 0;
+        counts[idmin] = 0;
     }
-    return imax;
+    printf("Max answer: %d\n", ansmax);
+    printf("Min answer: %d\n", ansmin);
+    return 0;
 }
