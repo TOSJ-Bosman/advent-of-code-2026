@@ -13,6 +13,14 @@ while (fgets(line, sizeof line, f) != NULL) { /* use line */ }
 
 Pitfall: every call overwrites the same buffer, so copy a line if you need it later. The `\n` is kept; strip it with `line[strcspn(line, "\n")] = '\0';` (`<string.h>`).
 
+**Read a single line**: call `fgets` once, but still check for `NULL`; otherwise you use an uninitialised buffer when nothing was read.
+
+```c
+if (fgets(line, sizeof line, f) == NULL) { /* report and stop */ }
+```
+
+Pitfall: `fgets` stores at most `sizeof line - 1` characters plus `\0`. A longer line is cut off without an error, and the next `fgets` continues where it stopped.
+
 ## Program structure
 
 **Headers and declarations**: the compiler reads top to bottom, so a function must be declared before it is called. `#include <stdio.h>` pastes in the declarations of library functions; for your own, define the function above its first use or put a prototype at the top.
@@ -33,6 +41,16 @@ counts[key]++;            // valid keys: 0 to 999
 ```
 
 Pitfalls: without `= {0}`, a local array holds leftover garbage. C doesn't check bounds, so check the key before indexing. `= {5}` sets only the first element to 5; the rest become 0.
+
+**Characters as keys**: a `char` is a small integer, so it can index a lookup table directly. This gives an O(1) dict for single characters.
+
+```c
+int value[256] = {0};
+value['x'] = 10;
+int v = value[(unsigned char)c];   // the cast prevents a negative index
+```
+
+Pitfall: a missing key reads as 0, just like a stored 0. If that matters, fill the table with a value you never store, such as -1, or keep a separate `bool` array. String keys or large, sparse numbers need a real hash table.
 
 **Find a minimum**: C has no infinity for `int`, so start at `INT_MAX` (`<limits.h>`), the largest possible `int`. Every smaller value then replaces it.
 
